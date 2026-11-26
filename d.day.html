@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>바이브 코딩 5단계 프롬프트 빌더 (D-day 카운터)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    * {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    /* 선택된 칩 스타일 */
+    .option-chip {
+      transition: all 0.18s ease;
+    }
+    .option-chip.active {
+      background-color: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-2xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div>
+        <span class="inline-block px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-600 text-xs font-bold mb-1">
+          VIBE CODING STEP-BY-STEP
+        </span>
+        <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+          🎯 나만의 D-day 카운터 프롬프트 조립기
+        </h1>
+      </div>
+      <button onclick="resetAll()" class="text-xs font-semibold text-slate-500 hover:text-slate-800 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50">
+        초기화
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-2xl mx-auto px-4 pt-6 space-y-6">
+
+    <!-- 안내 배너 -->
+    <div class="bg-blue-600 text-white rounded-2xl p-4 sm:p-5 shadow-md">
+      <p class="text-sm sm:text-base font-bold leading-snug">
+        💡 코딩 전에 5단계만 먼저 골라보세요!
+      </p>
+      <p class="text-xs sm:text-sm text-blue-100 mt-1">
+        아래 1~5단계 버튼을 터치하면 제미나이에 바로 붙여넣을 수 있는 완벽한 프롬프트가 자동으로 완성됩니다.
+      </p>
+    </div>
+
+    <!-- [1단계] 목표 및 디데이 주제 정하기 -->
+    <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+      <div class="flex items-center gap-2">
+        <span class="w-7 h-7 rounded-full bg-blue-600 text-white text-xs font-extrabold flex items-center justify-center">1</span>
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">목표 정하기: 무엇을 기다리는 D-day인가요?</h2>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="step1-options">
+        <button type="button" onclick="selectGoal('겨울방학 시작일', '2026-12-24', this)" class="option-chip active p-3 rounded-xl border border-slate-200 text-sm font-bold text-left">
+          ⛄ 겨울방학 시작
+        </button>
+        <button type="button" onclick="selectGoal('중학교 졸업식', '2027-01-08', this)" class="option-chip p-3 rounded-xl border border-slate-200 text-sm font-bold text-left">
+          🎓 중학교 졸업식
+        </button>
+        <button type="button" onclick="selectGoal('고등학교 입학식', '2027-03-02', this)" class="option-chip p-3 rounded-xl border border-slate-200 text-sm font-bold text-left">
+          🏫 고등학교 입학
+        </button>
+        <button type="button" onclick="selectGoal('크리스마스 이브', '2026-12-24', this)" class="option-chip p-3 rounded-xl border border-slate-200 text-sm font-bold text-left">
+          🎄 크리스마스
+        </button>
+        <button type="button" onclick="selectGoal('2027 새해 첫날', '2027-01-01', this)" class="option-chip p-3 rounded-xl border border-slate-200 text-sm font-bold text-left">
+          🌅 2027 새해
+        </button>
+        <button type="button" onclick="selectGoal('내 생일 파티', '2026-12-15', this)" class="option-chip p-3 rounded-xl border border-slate-200 text-sm font-bold text-left">
+          🎂 내 생일
+        </button>
+      </div>
+
+      <!-- 직접 수정 가능한 제목 및 날짜 입력칸 -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">디데이 제목 (직접 수정 가능)</label>
+          <input type="text" id="goalTitle" value="겨울방학 시작일" oninput="updatePrompt()"
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">목표 날짜 선택</label>
+          <input type="date" id="goalDate" value="2026-12-24" onchange="updatePrompt()"
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-blue-500" />
+        </div>
+      </div>
+    </section>
+
+    <!-- [2단계] 사용자 흐름 및 화면 동작 정하기 -->
+    <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+      <div class="flex items-center gap-2">
+        <span class="w-7 h-7 rounded-full bg-blue-600 text-white text-xs font-extrabold flex items-center justify-center">2</span>
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">동작 그리기: 화면에서 어떤 기능이 작동할까요?</h2>
+      </div>
+      <p class="text-xs text-slate-500">원하는 기능을 모두 터치해서 선택하세요 (복수 선택 가능)</p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="step2-options">
+        <button type="button" onclick="toggleFeature(this, '남은 날짜(D-day)뿐만 아니라 실시간 시·분·초 카운트다운이 1초마다 움직이게 해줘.')"
+                class="option-chip active p-3.5 rounded-xl border border-slate-200 text-sm font-bold text-left">
+          ⏱️ 실시간 시·분·초 카운트다운
+        </button>
+        <button type="button" onclick="toggleFeature(this, '오늘부터 목표일까지 얼마나 왔는지 보여주는 진행률 게이지 바(%)를 넣어줘.')"
+                class="option-chip active p-3.5 rounded-xl border border-slate-200 text-sm font-bold text-left">
+          📊 목표 달성률 게이지 바(%)
+        </button>
+        <button type="button" onclick="toggleFeature(this, '사용자가 직접 새로운 디데이 제목과 날짜를 입력해서 바꿀 수 있는 설정 칸을 넣어줘.')"
+                class="option-chip p-3.5 rounded-xl border border-slate-200 text-sm font-bold text-left">
+          ✏️ 내 맘대로 날짜 변경 입력창
+        </button>
+        <button type="button" onclick="toggleFeature(this, '아래에 [미리 축하하기] 버튼을 만들고, 누르면 화면에 폭죽 효과와 응원 문구가 뜨게 해줘.')"
+                class="option-chip p-3.5 rounded-xl border border-slate-200 text-sm font-bold text-left">
+          🎉 버튼 누르면 폭죽 & 응원 멘트
+        </button>
+      </div>
+    </section>
+
+    <!-- [3단계] 디자인 스타일 및 색상 정하기 -->
+    <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+      <div class="flex items-center gap-2">
+        <span class="w-7 h-7 rounded-full bg-blue-600 text-white text-xs font-extrabold flex items-center justify-center">3</span>
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">스타일 정하기: 어떤 분위기로 만들까요?</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" id="step3-options">
+        <button type="button" onclick="selectStyle('어두운 다크모드 배경에 네온 블루/보라색 포인트를 준 세련된 게임 위젯 스타일', this)"
+                class="option-chip active p-3.5 rounded-xl border border-slate-200 text-sm font-bold text-left">
+          🌌 네온 다크모드
+        </button>
+        <button type="button" onclick="selectStyle('밝은 하늘색과 흰색 카드 UI를 사용한 깔끔하고 산뜻한 애플 위젯 스타일', this)"
+                class="option-chip p-3.5 rounded-xl border border-slate-200 text-sm font-bold text-left">
+          ☁️ 깔끔한 화이트·블루
+        </button>
+        <button type="button" onclick="selectStyle('따뜻한 파스텔 핑크와 크림색 배경에 둥근 폰트를 쓴 감성 다이어리 스타일', this)"
+                class="option-chip p-3.5 rounded-xl border border-slate-200 text-sm font-bold text-left">
+          🍓 파스텔 감성 카드
+        </button>
+      </div>
+    </section>
+
+    <!-- [4단계] 재료 및 제약 조건 설정하기 -->
+    <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+      <div class="flex items-center gap-2">
+        <span class="w-7 h-7 rounded-full bg-blue-600 text-white text-xs font-extrabold flex items-center justify-center">4</span>
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">규칙 정하기: AI가 실수하지 않게 막아주기</h2>
+      </div>
+      <p class="text-xs text-slate-500">실패를 막는 필수 안전장치입니다 (터치해 켜고 끌 수 있습니다)</p>
+
+      <div class="space-y-2" id="step4-options">
+        <button type="button" onclick="toggleRule(this, '반드시 HTML, CSS, JavaScript가 모두 합쳐진 단일 HTML 파일 코드 한 덩어리로만 출력해줘.')"
+                class="option-chip active w-full p-3 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold text-left">
+          ✅ 단일 HTML 파일 하나로만 출력하기 (태블릿 즉시 실행용)
+        </button>
+        <button type="button" onclick="toggleRule(this, '태블릿과 스마트폰 세로 화면에 꽉 차고 글자가 잘리지 않는 반응형 디자인으로 만들어줘.')"
+                class="option-chip active w-full p-3 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold text-left">
+          ✅ 태블릿 세로 화면 비율에 딱 맞게 만들기
+        </button>
+        <button type="button" onclick="toggleRule(this, '내가 알려주지 않은 가짜 일정이나 로그인·광고 같은 불필요한 기능은 절대 지어내지 마.')"
+                class="option-chip active w-full p-3 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold text-left">
+          ✅ 시키지 않은 가짜 정보·로그인 기능 지어내지 않기
+        </button>
+      </div>
+    </section>
+
+    <!-- [5단계] AI 진행 방식 선택 (바로 만들기 vs 역질문 받기) -->
+    <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+      <div class="flex items-center gap-2">
+        <span class="w-7 h-7 rounded-full bg-indigo-600 text-white text-xs font-extrabold flex items-center justify-center">5</span>
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">AI에게 요청 방식 고르기</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="step5-options">
+        <button type="button" onclick="selectMode('direct', this)"
+                class="option-chip active p-3.5 rounded-xl border border-slate-200 text-sm font-bold text-left">
+          🚀 바로 실행 가능한 코드 짜달라고 하기
+        </button>
+        <button type="button" onclick="selectMode('ask', this)"
+                class="option-chip p-3.5 rounded-xl border border-slate-200 text-sm font-bold text-left">
+          🙋‍♂️ 코드 짜기 전 AI에게 먼저 3가지 질문받기 (고급)
+        </button>
+      </div>
+    </section>
+
+    <!-- 최종 조립된 프롬프트 출력 및 복사 영역 -->
+    <section class="bg-slate-900 text-white rounded-3xl p-5 sm:p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-xs font-bold text-cyan-400 uppercase tracking-wider">READY FOR GEMINI</span>
+          <h2 class="text-lg font-extrabold mt-0.5">✨ 완성된 제미나이 입력용 프롬프트</h2>
+        </div>
+        <span id="charCount" class="text-xs text-slate-400 font-mono">0자</span>
+      </div>
+
+      <!-- 프롬프트 미리보기 텍스트박스 -->
+      <textarea id="finalPrompt" rows="11" readonly
+                class="w-full bg-slate-950 text-slate-100 border border-slate-700 rounded-2xl p-4 text-xs sm:text-sm leading-relaxed focus:outline-none resize-none"></textarea>
+
+      <!-- 복사 버튼 -->
+      <button type="button" onclick="copyPrompt()" id="copyBtn"
+              class="w-full py-4 rounded-2xl bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-400 hover:to-indigo-500 text-white font-extrabold text-base shadow-lg shadow-blue-600/30 active:scale-95 transition flex items-center justify-center gap-2">
+        <span>📋 프롬프트 전체 복사하기 (제미나이에 붙여넣기)</span>
+      </button>
+
+      <p class="text-center text-xs text-slate-400">
+        복사 버튼을 누른 뒤 <span class="text-cyan-300 font-bold">제미나이(Gemini) 채팅창</span>을 열고 길게 눌러 [붙여넣기] 하세요!
+      </p>
+    </section>
+
+  </main>
+
+  <!-- 복사 완료 알림 토스트 -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-24 opacity-0 bg-emerald-600 text-white px-5 py-3 rounded-full text-sm font-bold shadow-xl transition-all duration-300 z-50 whitespace-nowrap">
+    ✅ 복사 완료! 이제 제미나이에 붙여넣기 하세요!
+  </div>
+
+  <script>
+    // 상태 관리 변수
+    let selectedFeatures = [
+      '남은 날짜(D-day)뿐만 아니라 실시간 시·분·초 카운트다운이 1초마다 움직이게 해줘.',
+      '오늘부터 목표일까지 얼마나 왔는지 보여주는 진행률 게이지 바(%)를 넣어줘.'
+    ];
+    let selectedStyle = '어두운 다크모드 배경에 네온 블루/보라색 포인트를 준 세련된 게임 위젯 스타일';
+    let selectedRules = [
+      '반드시 HTML, CSS, JavaScript가 모두 합쳐진 단일 HTML 파일 코드 한 덩어리로만 출력해줘.',
+      '태블릿과 스마트폰 세로 화면에 꽉 차고 글자가 잘리지 않는 반응형 디자인으로 만들어줘.',
+      '내가 알려주지 않은 가짜 일정이나 로그인·광고 같은 불필요한 기능은 절대 지어내지 마.'
+    ];
+    let selectedMode = 'direct';
+
+    // 1단계: 목표 선택
+    function selectGoal(title, dateStr, btnEl) {
+      document.querySelectorAll('#step1-options .option-chip').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+      document.getElementById('goalTitle').value = title;
+      document.getElementById('goalDate').value = dateStr;
+      updatePrompt();
+    }
+
+    // 2단계: 기능 다중 토글
+    function toggleFeature(btnEl, text) {
+      btnEl.classList.toggle('active');
+      if (selectedFeatures.includes(text)) {
+        selectedFeatures = selectedFeatures.filter(item => item !== text);
+      } else {
+        selectedFeatures.push(text);
+      }
+      updatePrompt();
+    }
+
+    // 3단계: 디자인 스타일 단일 선택
+    function selectStyle(styleDesc, btnEl) {
+      document.querySelectorAll('#step3-options .option-chip').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+      selectedStyle = styleDesc;
+      updatePrompt();
+    }
+
+    // 4단계: 제약 조건 다중 토글
+    function toggleRule(btnEl, ruleText) {
+      btnEl.classList.toggle('active');
+      if (selectedRules.includes(ruleText)) {
+        selectedRules = selectedRules.filter(item => item !== ruleText);
+      } else {
+        selectedRules.push(ruleText);
+      }
+      updatePrompt();
+    }
+
+    // 5단계: 요청 방식 선택
+    function selectMode(mode, btnEl) {
+      document.querySelectorAll('#step5-options .option-chip').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+      selectedMode = mode;
+      updatePrompt();
+    }
+
+    // 최종 프롬프트 조립 함수
+    function updatePrompt() {
+      const title = document.getElementById('goalTitle').value.trim() || '나의 목표일';
+      const dateVal = document.getElementById('goalDate').value || '2026-12-24';
+
+      const featuresText = selectedFeatures.length > 0
+        ? selectedFeatures.map((f, i) => `${i + 1}. ${f}`).join('\n')
+        : '1. 목표 날짜까지 남은 D-day 일수를 크게 보여줘.';
+
+      const rulesText = selectedRules.length > 0
+        ? selectedRules.map(r => `- ${r}`).join('\n')
+        : '- 단일 HTML 파일 코드로 작성해줘.';
+
+      const endingInstruction = selectedMode === 'direct'
+        ? '위 내용을 모두 반영해서 지금 바로 실행 가능한 전체 코드를 작성해줘.'
+        : '아직 코드는 짜지 말고, 내가 놓친 기능이나 화면 디자인에서 더 구체적으로 정해야 할 부분이 있다면 나에게 먼저 3가지만 질문해줘. 내가 답하면 그때 코드를 짜줘.';
+
+      const promptStr = `중학교 3학년 학생이 사용할 깔끔하고 멋진 '나만의 D-day 카운터' 웹 앱을 만들어줘.
+
+[1. 목표 및 디데이 정보]
+- 디데이 제목: ${title}
+- 목표 날짜: ${dateVal} (현재 날짜 기준으로 자동 계산)
+
+[2. 필수 화면 동작 및 기능]
+${featuresText}
+
+[3. 디자인 스타일]
+- ${selectedStyle}
+
+[4. 지켜야 할 규칙]
+${rulesText}
+
+[5. 요청 사항]
+${endingInstruction}`;
+
+      const textarea = document.getElementById('finalPrompt');
+      textarea.value = promptStr;
+      document.getElementById('charCount').textContent = `${promptStr.length}자`;
+    }
+
+    // 클립보드 복사 함수 (iFrame 및 태블릿 브라우저 호환 execCommand 사용)
+    function copyPrompt() {
+      const textarea = document.getElementById('finalPrompt');
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+
+      try {
+        document.execCommand('copy');
+        showToast();
+      } catch (err) {
+        // Fallback
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(textarea.value).then(showToast);
+        }
+      }
+    }
+
+    function showToast() {
+      const toast = document.getElementById('toast');
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-24', 'opacity-0');
+      }, 2500);
+    }
+
+    // 초기화
+    function resetAll() {
+      location.reload();
+    }
+
+    // 초기 렌더링 시 프롬프트 생성
+    updatePrompt();
+  </script>
+</body>
+</html>
